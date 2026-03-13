@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-do-List · final</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: rgb(233, 233, 233);
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cor0: black;
+            --cor1: white;
+            --cor2: #90091d;
+            --cor3: #052c53;
+            --cor4: #097188;
+            --cor5: rgb(233, 233, 233);
+        }
+
+        h1 {
+            margin: 10px;
+            color: var(--cor2);
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+        }
+
+        /* cabeçalho com busca */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            padding: 0.5rem 2rem;
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 1rem;
+        }
+
+        .search input {
+            padding: 6px 10px;
+            border: 1px solid var(--cor3);
+            border-radius: 20px;
+            outline: none;
+            background-color: white;
+        }
+
+        .search img {
+            width: 25px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search img:hover {
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+
+        /* main grid */
+        main {
+            padding: 2rem 3rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* área de entrada */
+        #inValue {
+            padding: 1.5rem 1rem;
+        }
+
+        #inValue > div {
+            margin-bottom: 0.8rem;
+        }
+
+        #inValue h3 {
+            color: var(--cor3);
+            font-size: 1rem;
+            margin-bottom: 4px;
+            background-color: transparent;
+        }
+
+        .get {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            border: 1px solid var(--cor3);
+            border-radius: 8px;
+            background-color: white;
+            font-size: 0.95rem;
+        }
+
+        #nState {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--cor3);
+            background-color: white;
+            cursor: pointer;
+        }
+
+        /* botoes */
+        #buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            background-color: transparent;
+        }
+
+        .buttons {
+            padding: 8px 12px;
+            width: auto;
+            flex: 1 1 0;
+            background-color: var(--cor3);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .buttons:hover {
+            background-color: var(--cor4);
+            transform: scale(0.98);
+        }
+
+        /* tabela */
+        #tableList {
+            padding: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .my-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--cor3);
+            background-color: white;
+            min-width: 400px;
+
+        }
+
+        .my-table th, .my-table td {
+            border: 1px solid var(--cor3);
+            padding: 12px 6px;
+            text-align: left;
+            background-color: white;
+            
+        }
+
+        .my-table thead tr {
+            background-color: var(--cor4);
+            color: white;
+        }
+        .my-table thead th {
+            background-color: var(--cor4);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* linhas alternadas */
+        .my-table tbody tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        /* destaque para tarefa selecionada */
+        .selected-row {
+            background-color: #cfe7ff !important;
+            border: 2px solid var(--cor3);
+        }
+
+        footer {
+            height: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>To-Do-List</h1>
+        <section class="search">
+            <input type="text" id="inSearch" placeholder="🔍 filtrar tarefa...">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23052c53'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E" alt="procurar">
+        </section>
+    </header>
+
+    <main>
+        <!--Inputs-->
+        <section id="inValue">
+            <div id="task">
+                <h3>Task</h3>
+                <input type="text" name="task" id="inTask" class="get" placeholder="ex: Estudar JS">
+            </div>
+
+            <div id="description">
+                <h3>Description</h3>
+                <input type="text" name="description" id="inDescription" class="get" placeholder="descrição opcional">
+            </div>
+
+            <div id="date">
+                <h3>Date</h3>
+                <input type="text" name="date" id="inDate" class="get" placeholder="dd/mm/aaaa">
+            </div>
+
+            <div id="state">
+                <h3>State</h3>
+                <select id="nState" class="get">
+                    <option value="Finished">finished</option>
+                    <option value="Unfinished" selected>unfinished</option>
+                </select>
+            </div>
+
+            <!--Buttons-->
+            <section id="buttons">
+                <input type="button" value="Add" class="buttons" id="addBtn">
+                <input type="button" value="Delete" class="buttons" id="deleteBtn">
+                <input type="button" value="Update" class="buttons" id="updateBtn">
+            </section>
+        </section>
+
+        <!--Section of the table-->
+        <section id="tableList">
+            <table class="my-table">
+                <thead>
+                    <tr>
+                        <th>Ord</th>
+                        <th>Task</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>State</th>
+                    </tr>
+                </thead>
+                <tbody id="todoBody">
+                    <!-- linhas inseridas via js -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer></footer>
+
+    <script>
+        (function() {
+            // ----- dados e estado -----
+            let tasks = [];                   // array de objetos
+            let nextOrd = 1;
+            let selectedRowIndex = -1;         // índice no array (tasks) da linha selecionada
+
+            // elementos DOM
+            const tbody = document.getElementById('todoBody');
+            const inTask = document.getElementById('inTask');
+            const inDescription = document.getElementById('inDescription');
+            const inDate = document.getElementById('inDate');
+            const nState = document.getElementById('nState');
+            const inSearch = document.getElementById('inSearch');
+
+            const addBtn = document.getElementById('addBtn');
+            const deleteBtn = document.getElementById('deleteBtn');
+            const updateBtn = document.getElementById('updateBtn');
+
+            // ----- funções de renderização (com filtro) -----
+            function renderTable() {
+                const filterText = inSearch.value.trim().toLowerCase();
+                let filteredTasks = tasks;
+
+                if (filterText !== '') {
+                    filteredTasks = tasks.filter(t => 
+                        t.task.toLowerCase().includes(filterText) || 
+                        t.description.toLowerCase().includes(filterText)
+                    );
+                }
+
+                // construir HTML
+                let html = '';
+                filteredTasks.forEach((t, idx) => {
+                    // importante: precisamos do índice original para seleção/edição
+                    // mas vamos usar o id único (ord original) para localizar.
+                    // para manter a linha destacada, comparamos com o indice real (tasks.indexOf)
+                    const originalIndex = tasks.findIndex(ts => ts.ord === t.ord);
+                    const isSelected = (selectedRowIndex !== -1 && selectedRowIndex === originalIndex);
+                    const rowClass = isSelected ? 'selected-row' : '';
+
+                    html += `<tr class="${rowClass}" data-ord="${t.ord}">`;
+                    html += `<td>${t.ord}</td>`;
+                    html += `<td>${escapeHtml(t.task)}</td>`;
+                    html += `<td>${escapeHtml(t.description)}</td>`;
+                    html += `<td>${escapeHtml(t.date)}</td>`;
+                    html += `<td>${t.state}</td>`;
+                    html += `</tr>`;
+                });
+
+                if (filteredTasks.length === 0) {
+                    html = `<tr><td colspan="5" style="text-align:center;">Nenhuma tarefa</td></tr>`;
+                }
+
+                tbody.innerHTML = html;
+
+                // anexar evento de clique em cada linha (para selecionar)
+                document.querySelectorAll('#todoBody tr').forEach(row => {
+                    row.addEventListener('click', function(e) {
+                        const ordAttr = this.getAttribute('data-ord');
+                        if (!ordAttr) return;
+                        const ordVal = parseInt(ordAttr, 10);
+                        const taskObj = tasks.find(t => t.ord === ordVal);
+                        if (!taskObj) return;
+
+                        const idx = tasks.indexOf(taskObj);
+                        if (idx !== -1) {
+                            selectedRowIndex = idx;
+                            // preencher campos com os dados da tarefa selecionada
+                            inTask.value = taskObj.task || '';
+                            inDescription.value = taskObj.description || '';
+                            inDate.value = taskObj.date || '';
+                            nState.value = taskObj.state || 'Unfinished';
+                        } else {
+                            selectedRowIndex = -1;
+                        }
+                        renderTable();  // re-render para atualizar a classe selected
+                    });
+                });
+            }
+
+            // pequeno helper para escapar HTML (evitar injeção)
+            function escapeHtml(unsafe) {
+                if (!unsafe) return '';
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            // limpar formulário (sem afetar selected)
+            function clearForm() {
+                inTask.value = '';
+                inDescription.value = '';
+                inDate.value = '';
+                nState.value = 'Unfinished';
+            }
+
+            // ----- inicial com alguns exemplos (opcional) -----
+            function seedInitialTasks() {
+                tasks = [
+                    { ord: nextOrd++, task: 'Estudar HTML', description: 'rever semântica', date: '15/05/2025', state: 'Finished' },
+                    { ord: nextOrd++, task: 'CSS grid', description: 'praticar layout', date: '16/05/2025', state: 'Unfinished' },
+                    { ord: nextOrd++, task: 'JavaScript', description: 'manipular DOM', date: '17/05/2025', state: 'Unfinished' },
+                ];
+                selectedRowIndex = -1;
+                renderTable();
+            }
+            seedInitialTasks();
+
+            // ----- Adicionar tarefa -----
+            addBtn.addEventListener('click', function() {
+                const taskVal = inTask.value.trim();
+                if (taskVal === '') {
+                    alert('Task não pode estar vazia');
+                    return;
+                }
+                const newTask = {
+                    ord: nextOrd++,
+                    task: taskVal,
+                    description: inDescription.value.trim(),
+                    date: inDate.value.trim() || '—',
+                    state: nState.value,
+                };
+                tasks.push(newTask);
+                selectedRowIndex = -1;      // limpa seleção
+                clearForm();
+                renderTable();
+            });
+
+            // ----- Deletar tarefa (se alguma selecionada) -----
+            deleteBtn.addEventListener('click', function() {
+                if (selectedRowIndex === -1 || selectedRowIndex >= tasks.length) {
+                    alert('Selecione uma tarefa na tabela para deletar');
+                    return;
+                }
+
+                const removedOrd = tasks[selectedRowIndex].ord;
+                tasks = tasks.filter(t => t.ord !== removedOrd);
+
+                // após deletar, se não houver nenhuma, limpa seleção
+                selectedRowIndex = -1;
+                clearForm();
+                renderTable();
+            });
+
+            // ----- Update tarefa (altera a tarefa atualmente selecionada) -----
+            updateBtn.addEventListener('click', function() {
+                if (selectedRowIndex === -1 || selectedRowIndex >= tasks.length) {
+                    alert('Selecione uma tarefa na tabela para atualizar');
+                    return;
+                }
+
+                const taskVal = inTask.value.trim();
+                if (taskVal === '') {
+                    alert('Task não pode ficar vazia');
+                    return;
+                }
+
+                // atualiza o objeto mantendo o mesmo ord
+                const targetTask = tasks[selectedRowIndex];
+                targetTask.task = taskVal;
+                targetTask.description = inDescription.value.trim();
+                targetTask.date = inDate.value.trim() || '—';
+                targetTask.state = nState.value;
+
+                // mantém a seleção na mesma linha (selectedRowIndex não muda)
+                // mas pode renomear e continuar selecionado
+                renderTable();
+                // não limpa formulário para facilitar nova alteração
+            });
+
+            // ao clicar no ícone de busca, re-renderiza com filtro
+            const searchIcon = document.querySelector('.search img');
+            searchIcon.addEventListener('click', function() {
+                renderTable();
+            });
+
+            // também ao digitar no campo de busca, podemos ativar com enter
+            inSearch.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    renderTable();
+                }
+            });
+
+            // (opcional) clicar fora limpa a seleção? melhor manter controle.
+            // para limpar seleção sem apagar dados, pode dar duplo clique no corpo?
+            // mas não vamos complicar: se clicar em "Add" limpa seleção. 
+            // Se quiser desselecionar manualmente, podemos clicar em uma linha vazia não implementado.
+            // mas oferecemos: ao clicar no fundo da tabela não faz nada, pode continuar.
+
+            // Extra: se clicar em header ou fora, mantém. double click no main limpa seleção?
+            // mas simples: adicionar botão invisível? sem necessidade.
+
+            // tratamentos adicionais: quando seleciona uma linha e usa delete ou update funcionam.
+            // Ao adicionar, seleção é desfeita.
+        })();
+    </script>
+</body>
+</html>
